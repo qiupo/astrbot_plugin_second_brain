@@ -53,6 +53,7 @@ class PluginConfig:
     allowed_groups: list[str] = field(default_factory=list)
     podcast_send_mode: str = "music_card"
     podcast_cover_url: str = ""
+    podcast_card_page_url: str = ""
     podcast_singer_label: str = "Second Brain Radio"
     push_server: PushServerConfig = field(default_factory=PushServerConfig)
 
@@ -96,6 +97,7 @@ class PluginConfig:
             allowed_groups=_clean_str_list(d.get("allowed_groups")),
             podcast_send_mode=mode,
             podcast_cover_url=str(d.get("podcast_cover_url") or "").strip(),
+            podcast_card_page_url=str(d.get("podcast_card_page_url") or "").strip(),
             podcast_singer_label=str(d.get("podcast_singer_label") or "Second Brain Radio").strip(),
             push_server=PushServerConfig(
                 enabled=bool(ps_raw.get("enabled", False)),

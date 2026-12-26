@@ -1,6 +1,6 @@
 # astrbot_plugin_second_brain
 
-全平台通用的 AstrBot **第二大脑 & AI 播客**插件（`v0.2.1`，适配 AstrBot `>=4.29.4`）。
+全平台通用的 AstrBot **第二大脑 & AI 播客**插件（`v0.2.2`，适配 AstrBot `>=4.29.4`）。
 
 它将你的个人知识库（Obsidian / Notion / Logseq / Dify / FastGPT / 自建 RAG 服务）与 AI 播客后端接入微信、QQ、Telegram、飞书等任意 AstrBot 聊天平台，原生支持 **WeChat Native 音乐卡片播客播放**、**引用消息/语音速存**、**多轮 RAG 问答**、**历史笔记回顾**、**长期记忆** 与 **定时主动推送**。
 
@@ -47,6 +47,7 @@ git clone https://github.com/qiupo/astrbot_plugin_second_brain.git
 | `allowed_groups` | `[]` | 群聊白名单（留空不限，私聊不受限） |
 | `podcast_send_mode` | `music_card` | `voice_and_text`（wechat_native 推荐，文字摘要 + 原生语音条） / `voice` / `music_card` / `music_and_text` / `text_only` |
 | `podcast_cover_url` | `""` | 默认播客封面图 URL（无端口、无 `#` fragment） |
+| `podcast_card_page_url` | `""` | 可选，音乐卡片跳转页 URL（若微信校验拒绝自建 `url` 域名，可填公网可接受的 HTTPS 页面 URL，音频与封面仍走自建地址） |
 | `podcast_singer_label` | `Second Brain Radio` | 音乐卡片副标题前缀，自动拼接时长 |
 | `push_server.enabled` | `false` | 是否启用主动推送 HTTP 服务 |
 | `push_server.host` | `127.0.0.1` | 监听地址（跨机调用改为 `0.0.0.0` 并务必设置强 Token） |
@@ -60,6 +61,7 @@ git clone https://github.com/qiupo/astrbot_plugin_second_brain.git
 1. `public_url`、`audio_url`、`cover_url` **必须是标准 `http://` 或 `https://` 域名，不能带 `:8270` 等显式端口号，也不能是 `localhost`**（建议通过 Nginx / Caddy / Lucky 反代到 443）。
 2. `cover_url` 不能包含 `#fragment`，若为 IP 字面量必须为公网 IP。
 3. 需在 `wechat_native` 平台配置中开启 `enable_music_cards: true`。
+4. 部分微信服务端会校验 `type=3` 音乐卡片的 `url` 字段域名（对某些自建域名返回 `service_rejected`），但允许自建 `dataUrl`（音频直链）与 `coverUrl`（封面图）。遇到此类拒收时，可在配置中填入 `podcast_card_page_url` 为公网可接受的 HTTPS 页面地址，卡片即可正常下发并播放自建音频。
 
 若上述条件暂不满足，插件会自动降级为「标题 + 简介 + 音频链接」文本，并在提示中给出具体原因。
 

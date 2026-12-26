@@ -34,6 +34,12 @@ def test_config_voice_modes():
         assert cfg.podcast_send_mode == mode
 
 
+def test_config_podcast_card_page_url():
+    assert PluginConfig.from_raw({}).podcast_card_page_url == ""
+    cfg = PluginConfig.from_raw({"podcast_card_page_url": "  https://music.example.com/page  "})
+    assert cfg.podcast_card_page_url == "https://music.example.com/page"
+
+
 def test_mask_secret():
     assert mask_secret("") == "(未设置)"
     assert mask_secret("short") == "***"

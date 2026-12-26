@@ -28,8 +28,28 @@ def test_prepare_music_card_and_truncation():
     assert card.image == "https://brain.example.com/podcast/cover.png"
 
     comp = to_astrbot_music(card, FakeMusic)
+    assert comp._type == "custom"
     assert comp.audio == card.audio
     assert comp.content == card.singer
+
+
+def test_to_astrbot_music_fallback_without_underscore_type():
+    class LegacyMusic:
+        def __init__(self, *, url="", audio="", title="", content="", image=""):
+            self.url = url
+            self.audio = audio
+            self.title = title
+            self.content = content
+            self.image = image
+
+    card = prepare_music_card(
+        title="Ep",
+        url="https://music.example.com/page",
+        audio_url="https://brain.example.com/podcast/audio/ep.mp3",
+    )
+    comp = to_astrbot_music(card, LegacyMusic)
+    assert comp.url == "https://music.example.com/page"
+    assert comp.audio == "https://brain.example.com/podcast/audio/ep.mp3"
 
 
 def test_prepare_music_card_drops_bad_cover_and_rejects_port():

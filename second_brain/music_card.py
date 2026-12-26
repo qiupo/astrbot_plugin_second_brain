@@ -121,10 +121,14 @@ def prepare_music_card(
 
 def to_astrbot_music(card: CardBuildResult, music_cls):
     """Instantiate an AstrBot Music component (injected class for easy testing)."""
-    return music_cls(
-        url=card.url,
-        audio=card.audio,
-        title=card.title,
-        content=card.singer,
-        image=card.image,
-    )
+    kwargs = {
+        "url": card.url,
+        "audio": card.audio,
+        "title": card.title,
+        "content": card.singer,
+        "image": card.image,
+    }
+    try:
+        return music_cls(_type="custom", **kwargs)
+    except TypeError:
+        return music_cls(**kwargs)

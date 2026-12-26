@@ -113,9 +113,10 @@ class PushServer:
                 return web.json_response({"ok": True, "kind": "text_fallback", "reason": str(exc)[:160] or "send_error"})
 
         if kind == "music":
+            page_url = cfg.podcast_card_page_url or str(body.get("url") or body.get("audio_url") or "")
             card = prepare_music_card(
                 title=str(body.get("title") or ""),
-                url=str(body.get("url") or body.get("audio_url") or ""),
+                url=page_url,
                 audio_url=str(body.get("audio_url") or ""),
                 singer=str(body.get("singer") or cfg.podcast_singer_label),
                 duration_sec=body.get("duration_sec"),

@@ -60,6 +60,12 @@
     "type": "string",
     "default": ""
   },
+  "podcast_card_page_url": {
+    "description": "音乐卡片跳转页 URL（可选）",
+    "hint": "微信服务端会校验 type=3 音乐卡片的 url 域名（部分自建域名会被 service_rejected），但允许自建 dataUrl（音频流）与 coverUrl（封面图）。若自建域名被拒，可填写一个公网可接受的 HTTPS 页面 URL，音频仍从你的后端直链播放。",
+    "type": "string",
+    "default": ""
+  },
   "podcast_singer_label": {
     "description": "音乐卡片副标题/电台名",
     "hint": "显示在微信音乐卡片的作者/副标题栏，会自动拼接时长（如 Second Brain Radio · 03:30）。",

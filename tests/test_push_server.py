@@ -166,3 +166,53 @@ async def test_push_server_voice_and_duration_fallback():
         assert body["kind"] == "text_fallback"
         assert body["reason"] == "duration_exceeded"
         assert isinstance(sent[-1][1].chain[0], FakePlain)
+
+
+@pytest.mark.asyncio
+async def test_push_server_uses_podcast_card_page_url():
+    sent = []
+
+    async def fake_send(umo, chain):
+        sent.append((umo, chain))
+
+    cfg = PluginConfig.from_raw({
+        "podcast_send_mode": "music_card",
+        "podcast_card_page_url": "https://music.example.com/page",
+        "push_server": {
+            "enabled": True,
+            "auth_token": "topsecret",
+            "push_targets": [{"name": "radio", "umo": "wechat:dm:u1", "enabled": True}],
+        },
+    })
+    ps = PushServer(
+        get_config=lambda: cfg,
+        send_message=fake_send,
+        message_chain_cls=FakeMessageChain,
+        plain_cls=FakePlain,
+        music_cls=FakeMusic,
+    )
+    app = web.Application()
+    app.router.add_post("/push", ps.handle_push)
+
+    async with TestClient(TestServer(app)) as client:
+        r = await client.post(
+            "/push",
+            headers={"Authorization": "Bearer topsecret"},
+            json={
+                "target": "radio",
+                "kind": "music",
+                "title": "Morning Show",
+                "url": "https://brain.example.com/podcast/ep1",
+                "audio_url": "https://brain.example.com/podcast/audio/ep1.mp3",
+                "cover_url": "https://brain.example.com/podcast/cover.png",
+                "duration_sec": 194,
+            },
+        )
+        assert r.status == 200
+        assert (await r.json())["kind"] == "music"
+        music_comp = sent[-1][1].chain[0]
+        assert isinstance(music_comp, FakeMusic)
+        assert music_comp._type == "custom"
+        assert music_comp.url == "https://music.example.com/page"
+        assert music_comp.audio == "https://brain.example.com/podcast/audio/ep1.mp3"
+        assert music_comp.image == "https://brain.example.com/podcast/cover.png"

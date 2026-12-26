@@ -162,9 +162,10 @@ class SecondBrainPlugin(Star):
                 yield event.plain_result(f"{text_fallback}\n（语音发送已降级为文字：{exc}）")
                 return
 
+        page_url = cfg.podcast_card_page_url or pub or audio_url
         card = prepare_music_card(
             title=str(ep.get("title") or "AI 播客"),
-            url=audio_url,
+            url=page_url,
             audio_url=audio_url,
             singer=cfg.podcast_singer_label,
             duration_sec=ep.get("duration_sec"),

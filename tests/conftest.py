@@ -14,6 +14,7 @@ class FakePlain:
 
 @dataclass
 class FakeMusic:
+    _type: str = "custom"
     url: str = ""
     audio: str = ""
     title: str = ""
