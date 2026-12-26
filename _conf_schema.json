@@ -1,0 +1,129 @@
+{
+  "api_base": {
+    "description": "第二大脑后端 API 地址",
+    "hint": "填写实现了 docs/BACKEND_SPEC.md 契约的后端服务地址，例如 http://127.0.0.1:8270 或 https://brain.example.com。",
+    "type": "string",
+    "default": "http://127.0.0.1:8270"
+  },
+  "api_token": {
+    "description": "后端 API Bearer Token（可选）",
+    "hint": "若你的后端启用了 Bearer 鉴权，请在此填写；留空则不发送 Authorization 头。",
+    "type": "string",
+    "default": ""
+  },
+  "public_url": {
+    "description": "对外可访问的 HTTPS 基础域名（推荐）",
+    "hint": "用于拼装播客收听链接、音频直链与 RSS 地址。注意：微信原生音乐卡片要求标准 HTTP/HTTPS 域名（不能带端口号、不能是 localhost），例如 https://brain.example.com。",
+    "type": "string",
+    "default": ""
+  },
+  "request_timeout_seconds": {
+    "description": "后端请求超时时间（秒）",
+    "hint": "RAG 问答与语音转写耗时较长，建议 60~180 秒。",
+    "type": "int",
+    "default": 90
+  },
+  "allowed_users": {
+    "description": "允许触发指令的用户白名单",
+    "hint": "支持纯 sender_id 或 platform:sender_id（推荐）。留空且关闭 allow_astrbot_admins 时将拒绝所有请求（Fail-Closed）。",
+    "type": "list",
+    "default": []
+  },
+  "allow_astrbot_admins": {
+    "description": "允许 AstrBot 管理员触发",
+    "hint": "默认开启；如果你希望只通过 allowed_users 严格控制，请关闭此项。",
+    "type": "bool",
+    "default": true
+  },
+  "allowed_platforms": {
+    "description": "允许触发的平台白名单",
+    "hint": "留空表示允许所有已接入平台；可填写 platform_name 或 platform_id（如 wechat_native、qq_official）。",
+    "type": "list",
+    "default": []
+  },
+  "allowed_groups": {
+    "description": "允许触发的群聊白名单",
+    "hint": "留空表示不限制群聊；私聊不受此项限制。",
+    "type": "list",
+    "default": []
+  },
+  "podcast_send_mode": {
+    "description": "播客卡片发送模式",
+    "hint": "music_card：优先发送原生音乐卡片（不兼容平台或带端口链接自动降级为文字+链接）；music_and_text：同时发送音乐卡片与文字简介；text_only：仅发送文字+链接。",
+    "type": "string",
+    "options": ["music_card", "music_and_text", "text_only"],
+    "default": "music_card"
+  },
+  "podcast_cover_url": {
+    "description": "默认播客封面图 URL（可选）",
+    "hint": "必须为不带端口号且无 # fragment 的公网/可达 HTTP(S) 图片地址，留空则自动尝试使用后端返回的 cover_url。",
+    "type": "string",
+    "default": ""
+  },
+  "podcast_singer_label": {
+    "description": "音乐卡片副标题/电台名",
+    "hint": "显示在微信音乐卡片的作者/副标题栏，会自动拼接时长（如 Second Brain Radio · 03:30）。",
+    "type": "string",
+    "default": "Second Brain Radio"
+  },
+  "push_server": {
+    "description": "主动推送 HTTP 服务（可选）",
+    "type": "object",
+    "hint": "开启后，外部定时任务/后端可通过 POST /push（携带 Bearer Token）主动推送文本或微信原生音乐卡片到命名目标。",
+    "items": {
+      "enabled": {
+        "description": "启用主动推送服务",
+        "type": "bool",
+        "default": false
+      },
+      "host": {
+        "description": "监听地址",
+        "hint": "建议默认 127.0.0.1（本机后端调用）；跨机调用可改为 0.0.0.0 并务必设置强 auth_token。",
+        "type": "string",
+        "default": "127.0.0.1"
+      },
+      "port": {
+        "description": "监听端口",
+        "type": "int",
+        "default": 6190
+      },
+      "auth_token": {
+        "description": "主动推送 Bearer Token",
+        "hint": "强烈建议填写随机高强度密钥；留空时仅在 127.0.0.1 回环监听仍建议配置。",
+        "type": "string",
+        "default": ""
+      },
+      "push_targets": {
+        "description": "命名推送目标列表",
+        "hint": "在想接收推送的聊天窗口发送 /脑 doctor 获取当前会话 umo。",
+        "type": "template_list",
+        "templates": {
+          "target": {
+            "name": "推送目标",
+            "hint": "配置 target 名称与对应聊天会话的 umo。",
+            "items": {
+              "name": {
+                "description": "目标别名",
+                "hint": "例如 daily_radio、my_dm",
+                "type": "string",
+                "default": ""
+              },
+              "umo": {
+                "description": "会话 unified_msg_origin",
+                "hint": "通过 /脑 doctor 获取",
+                "type": "string",
+                "default": ""
+              },
+              "enabled": {
+                "description": "启用该目标",
+                "type": "bool",
+                "default": true
+              }
+            }
+          }
+        },
+        "default": []
+      }
+    }
+  }
+}

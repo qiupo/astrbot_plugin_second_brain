@@ -1,0 +1,17 @@
+name: astrbot_plugin_second_brain
+display_name: Second Brain & AI Podcast
+short_desc: 全平台通用的 AstrBot 第二大脑与 AI 播客插件，支持微信原生音乐卡片、RAG 问答、知识速存与定时主动推送。
+desc: 连接任意兼容 REST API 的个人知识库 / 第二大脑 / AI 播客后端，在微信、QQ、Telegram 等平台提供多轮 RAG 问答、引用消息与语音速存、历史笔记回顾、长期记忆管理、专题播客生成、微信原生音乐卡片推送与 /脑 doctor 自检。
+version: "0.2.0"
+author: qiupo
+repo: https://github.com/qiupo/astrbot_plugin_second_brain
+category: productivity
+tags:
+  - second-brain
+  - rag
+  - obsidian
+  - podcast
+  - music-card
+  - knowledge-base
+social_link: https://github.com/qiupo
+astrbot_version: ">=4.29.4"

@@ -1,0 +1,1 @@
+# aiohttp is bundled with AstrBot (>=4.29.4); no extra runtime dependencies required.
