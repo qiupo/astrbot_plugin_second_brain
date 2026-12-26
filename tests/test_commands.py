@@ -31,7 +31,10 @@ def test_format_helpers():
     assert "https://brain.example.com/podcast/audio/a.mp3" in ep_txt
 
     assert "1. [专题]" in format_episode_list([{"mode": "topic", "title": "RAG", "date_str": "2026-01-01", "duration_sec": 90}])
+    assert "1. [新闻]" in format_episode_list([{"mode": "news", "title": "Daily", "date_str": "2026-01-01", "duration_sec": 120}])
+    assert "1. [定制]" in format_episode_list([{"mode": "custom", "title": "Custom", "date_str": "2026-01-01", "duration_sec": 120}])
     assert "双链图谱：10/20" in format_stats_reply({"documents_total": 5, "chunks_total": 12, "links_resolved": 10, "links_total": 20, "tags_total": 4})
+    assert "新闻：2" in format_stats_reply({"documents_total": 5, "by_source": {"news": 2}, "chunks_total": 12})
 
     cfg = PluginConfig.from_raw({"public_url": "https://brain.example.com:8270", "api_token": "secret_value_123"})
     doc = format_doctor_reply(cfg, backend_ok=True, backend_info="ok", current_umo="plat:dm:1", push_running=False)

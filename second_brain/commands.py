@@ -65,11 +65,63 @@ def format_episode_text(ep: dict[str, Any], public_url: str = "") -> str:
 
 def format_episode_list(episodes: list[dict[str, Any]]) -> str:
     if not episodes:
-        return "暂无播客节目。发送「/播客 生成」或「/播客 主题 <关键词>」制作第一期。"
+        return "暂无播客节目。发送「/播客 生成」「/播客 新闻」「/播客 主题 <关键词>」或「/播客 定制 <内容>」制作第一期。"
+    mode_labels = {"topic": "专题", "news": "新闻", "custom": "定制", "daily": "晨间"}
     lines = ["🎙️ 最近播客节目（发送「/播客 序号」收听）："]
     for idx, ep in enumerate(episodes[:8], start=1):
-        mode = "专题" if ep.get("mode") == "topic" else "晨间"
+        mode = mode_labels.get(str(ep.get("mode") or "daily"), "晨间")
         lines.append(f"{idx}. [{mode}] 《{ep.get('title', '')}》 ({ep.get('date_str', '')} · {format_duration(ep.get('duration_sec'))})")
+    return "\n".join(lines)
+
+
+def format_news_digest_reply(data: dict[str, Any], public_url: str = "", *, max_chars: int = 2600) -> str:
+    digest = data.get("digest") or {}
+    if not digest:
+        return "暂无已归档的每日新闻简报。发送「/新闻 拉取」立即采集。"
+    items = [it for it in (data.get("items") or []) if it.get("selected", 1)]
+    date_str = str(digest.get("date_str") or "")
+    title = str(digest.get("title") or f"{date_str} 每日新闻简报")
+    overview = str(digest.get("overview") or "").strip()
+    lines = [f"📰 {title}"]
+    if overview:
+        lines.append(overview)
+    if items:
+        by_cat: dict[str, list[dict[str, Any]]] = {}
+        for it in items:
+            by_cat.setdefault(str(it.get("category") or "综合"), []).append(it)
+        lines.append("")
+        num = 1
+        for cat, rows in by_cat.items():
+            lines.append(f"【{cat}】")
+            for r in rows[:4]:
+                t_zh = str(r.get("title_zh") or r.get("title") or "").strip()
+                s_zh = str(r.get("summary_zh") or r.get("raw_snippet") or "").strip()
+                src = str(r.get("source_name") or "").strip()
+                head = f"{num}. {t_zh}" + (f"（{src}）" if src else "")
+                lines.append(head)
+                if s_zh:
+                    lines.append(f"   {s_zh[:100]}")
+                num += 1
+    meta = [f"精选 {digest.get('item_count', len(items))} 条"]
+    if digest.get("obsidian_synced"):
+        meta.append("Obsidian 已同步")
+    if digest.get("karakeep_count"):
+        meta.append(f"Karakeep {digest['karakeep_count']} 条")
+    if digest.get("podcast_episode_id"):
+        meta.append(f"配套播客 #{digest['podcast_episode_id']}")
+    lines.append("\n" + " · ".join(meta))
+    if public_url:
+        lines.append(f"查看全文与勾选定制播客：{public_url.rstrip('/')}")
+    return "\n".join(lines)[:max_chars]
+
+
+def format_news_list_reply(digests: list[dict[str, Any]]) -> str:
+    if not digests:
+        return "暂无历史新闻归档。发送「/新闻 拉取」开始采集。"
+    lines = ["📚 最近每日新闻归档（发送「/新闻 YYYY-MM-DD」查看）："]
+    for d in digests[:10]:
+        pod = f" · 播客#{d['podcast_episode_id']}" if d.get("podcast_episode_id") else ""
+        lines.append(f"- {d.get('date_str', '')}：《{d.get('title', '')}》（{d.get('item_count', 0)}条{pod}）")
     return "\n".join(lines)
 
 
@@ -82,7 +134,8 @@ def format_stats_reply(stats: dict[str, Any], public_url: str = "") -> str:
     lines = [
         "🧠 第二大脑状态",
         f"- 文档总数：{stats.get('documents_total', 0)}（向量块 {stats.get('chunks_total', 0)}）",
-        f"- Obsidian：{bs.get('obsidian', 0)} | 书签：{bs.get('karakeep', 0)} | 纪要：{bs.get('transcript', 0)} | 速记：{bs.get('note', 0)}",
+        f"- Obsidian：{bs.get('obsidian', 0)} | 书签：{bs.get('karakeep', 0)} | 纪要：{bs.get('transcript', 0)} | 速记：{bs.get('note', 0)}"
+        + (f" | 新闻：{bs.get('news', 0)}" if bs.get("news") or stats.get("news_digests_total") else ""),
     ]
     if "links_total" in stats:
         lines.append(f"- 双链图谱：{stats.get('links_resolved', 0)}/{stats.get('links_total', 0)} 已解析 · 标签 {stats.get('tags_total', 0)}")

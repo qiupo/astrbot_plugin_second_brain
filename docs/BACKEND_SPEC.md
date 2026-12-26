@@ -129,6 +129,61 @@ Request: `{"force": true}` -> Response: `{"ok": true, "queued": true}`
 ### `POST /api/podcast/topic`
 Request: `{"topic": "Knowledge Graphs"}` -> Response: `{"ok": true, "queued": true}`
 
+### `POST /api/podcast/news`
+Request: `{"date": "2026-01-01", "mode": "news", "item_ids": [1, 2]}` (all optional; `mode` may be `"news"` or `"daily"`) -> Response: `{"ok": true, "queued": true, "mode": "news"}`
+
+### `POST /api/podcast/custom`
+Request:
+```json
+{
+  "title": "Optional Custom Title",
+  "content": "Custom instructions, notes, or article text",
+  "urls": ["https://example.com/article"],
+  "item_ids": [1, 2],
+  "doc_ids": ["obsidian:12"],
+  "style": "deep_dive",
+  "include_kb": true
+}
+```
+Response: `{"ok": true, "queued": true, "mode": "custom"}`
+
+### `GET /api/news/digest?date=YYYY-MM-DD`
+`date` is optional (defaults to latest digest).
+```json
+{
+  "digest": {
+    "date_str": "2026-01-01",
+    "title": "2026-01-01 Daily News Digest",
+    "overview": "Short summary of today's top developments.",
+    "item_count": 14,
+    "obsidian_synced": 1,
+    "karakeep_count": 14,
+    "podcast_episode_id": 5
+  },
+  "items": [
+    {
+      "id": 1,
+      "category": "AI",
+      "source_name": "Example Feed",
+      "title": "Original Title",
+      "title_zh": "Localized Title",
+      "summary_zh": "Concise summary",
+      "url": "https://example.com/story",
+      "score": 9.1,
+      "selected": 1
+    }
+  ]
+}
+```
+
+### `GET /api/news/digests?limit=10`
+```json
+{"digests": [{"date_str": "2026-01-01", "title": "Digest Title", "item_count": 14, "podcast_episode_id": 5}]}
+```
+
+### `POST /api/news/fetch`
+Request: `{"force": true}` -> Response: `{"ok": true, "queued": true, "status": "started"}`
+
 ## Proactive Push Server (`POST /push`)
 
 Exposed by this plugin when `push_server.enabled` is `true`:

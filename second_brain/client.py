@@ -66,6 +66,42 @@ class SecondBrainClient:
     async def generate_topic_podcast(self, topic: str) -> dict[str, Any]:
         return await self._request("POST", "/api/podcast/topic", json_body={"topic": topic}, timeout=20)
 
+    async def get_latest_news(self, date_str: str = "") -> dict[str, Any]:
+        params = {"date": date_str} if date_str else None
+        return await self._request("GET", "/api/news/digest", params=params, timeout=15)
+
+    async def list_news_digests(self, limit: int = 7) -> dict[str, Any]:
+        return await self._request("GET", "/api/news/digests", params={"limit": limit}, timeout=15)
+
+    async def fetch_news(self, *, force: bool = True) -> dict[str, Any]:
+        return await self._request("POST", "/api/news/fetch", json_body={"force": force}, timeout=20)
+
+    async def generate_news_podcast(self, *, date_str: str = "", mode: str = "news") -> dict[str, Any]:
+        body: dict[str, Any] = {"mode": mode}
+        if date_str:
+            body["date"] = date_str
+        return await self._request("POST", "/api/podcast/news", json_body=body, timeout=20)
+
+    async def generate_custom_podcast(
+        self,
+        content: str,
+        *,
+        urls: list[str] | None = None,
+        style: str = "deep_dive",
+        title: str = "",
+        include_kb: bool = True,
+    ) -> dict[str, Any]:
+        body: dict[str, Any] = {
+            "content": content,
+            "style": style,
+            "include_kb": include_kb,
+        }
+        if urls:
+            body["urls"] = urls
+        if title:
+            body["title"] = title
+        return await self._request("POST", "/api/podcast/custom", json_body=body, timeout=20)
+
     async def resurface(self, count: int = 3) -> dict[str, Any]:
         return await self._request("GET", "/api/discover/resurface", params={"count": count, "ai": 1}, timeout=45)
 

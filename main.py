@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import re
 from pathlib import Path
 from typing import Any
 
@@ -16,12 +17,15 @@ from .second_brain import PLUGIN_VERSION
 from .second_brain.auth import SenderContext, check_access
 from .second_brain.client import SecondBrainClient
 from .second_brain.commands import (
+    URL_RE,
     extract_arg,
     extract_first_url,
     format_ask_reply,
     format_doctor_reply,
     format_episode_list,
     format_episode_text,
+    format_news_digest_reply,
+    format_news_list_reply,
     format_stats_reply,
 )
 from .second_brain.config import PluginConfig
@@ -200,7 +204,9 @@ class SecondBrainPlugin(Star):
                 "/脑 回顾 — 随机重温历史笔记\n"
                 "/脑 记忆 [添加 <内容>] — 查看或记录长期记忆\n"
                 "/脑 状态 — 查看知识库统计\n"
-                "/脑 doctor — 插件配置与连通性自检"
+                "/脑 doctor — 插件配置与连通性自检\n"
+                "/新闻 [拉取|历史|播客|YYYY-MM-DD] — 每日新闻简报与归档\n"
+                "/播客 [新闻|生成|主题 <词>|定制 <内容>] — 播客收听与制作"
             )
             return
 
@@ -383,6 +389,32 @@ class SecondBrainPlugin(Star):
             yield event.plain_result(f"已开始制作《{topic}》深度专题播客，约需 2-3 分钟，完成后会自动推送。")
             return
 
+        if arg in {"新闻", "news"}:
+            try:
+                await client.generate_news_podcast(mode="news")
+            except Exception as exc:
+                yield event.plain_result(f"触发新闻播客失败：{exc}")
+                return
+            yield event.plain_result("已开始基于今日已归档新闻制作纯新闻播客（若未归档会自动先拉取），约需 2-3 分钟。")
+            return
+
+        if arg in {"定制", "custom"} or arg.startswith(("定制 ", "custom ")):
+            rest = arg.split(None, 1)[1].strip() if len(arg.split(None, 1)) > 1 else ""
+            if not rest:
+                r_text, _, _ = await self._extract_reply_payload(event)
+                rest = r_text.strip()
+            if not rest:
+                yield event.plain_result("用法：/播客 定制 <主题/文案/链接>，或引用一条消息发送「/播客 定制」")
+                return
+            urls = re.findall(URL_RE, rest)[:3]
+            try:
+                await client.generate_custom_podcast(rest, urls=urls or None, style="deep_dive", include_kb=True)
+            except Exception as exc:
+                yield event.plain_result(f"触发定制播客失败：{exc}")
+                return
+            yield event.plain_result("已开始制作自定义内容播客，约需 2-3 分钟，完成后可发送「/播客」收听。")
+            return
+
         try:
             data = await client.list_episodes()
             eps = data.get("episodes") or []
@@ -409,6 +441,48 @@ class SecondBrainPlugin(Star):
 
         async for msg in self._send_episode(event, selected):
             yield msg
+
+    @filter.command("新闻", alias={"资讯"})
+    async def cmd_news(self, event: AstrMessageEvent):
+        if not self._allowed(event):
+            return
+        event.stop_event()
+        arg = extract_arg(event.get_message_str(), ("新闻", "资讯"))
+        client = self._client()
+        cfg = self._cfg()
+
+        if arg.lower() in {"拉取", "更新", "fetch", "refresh"}:
+            try:
+                await client.fetch_news(force=True)
+            except Exception as exc:
+                yield event.plain_result(f"触发新闻拉取失败：{exc}")
+                return
+            yield event.plain_result("已开始拉取今日新闻、AI 精选并执行归档，约需 30~60 秒，稍后发送「/新闻」查看。")
+            return
+
+        if arg.lower() in {"历史", "列表", "list"}:
+            try:
+                data = await client.list_news_digests(limit=10)
+                yield event.plain_result(format_news_list_reply(data.get("digests") or []))
+            except Exception as exc:
+                yield event.plain_result(f"获取历史新闻失败：{exc}")
+            return
+
+        if arg.lower() in {"播客", "podcast"}:
+            try:
+                await client.generate_news_podcast(mode="news")
+            except Exception as exc:
+                yield event.plain_result(f"触发新闻播客失败：{exc}")
+                return
+            yield event.plain_result("已开始基于今日归档新闻合成播客，完成后可发送「/播客」收听。")
+            return
+
+        date_str = arg.strip() if re.match(r"^\d{4}-\d{2}-\d{2}$", arg.strip()) else ""
+        try:
+            data = await client.get_latest_news(date_str=date_str)
+            yield event.plain_result(format_news_digest_reply(data, public_url=cfg.public_url))
+        except Exception as exc:
+            yield event.plain_result(f"获取新闻简报失败：{exc}")
 
     @filter.command("脑状态")
     async def cmd_status(self, event: AstrMessageEvent):
