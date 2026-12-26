@@ -38,8 +38,6 @@ class SecondBrainPlugin(Star):
         self.raw_config = config if config is not None else {}
         self._sessions: dict[str, str] = {}
         self._push_server: PushServer | None = None
-        self._start_push_task: asyncio.Task[None] | None = None
-        self._init_push_server()
 
     def _cfg(self) -> PluginConfig:
         return PluginConfig.from_raw(self.raw_config if isinstance(self.raw_config, dict) else dict(self.raw_config))
@@ -48,7 +46,7 @@ class SecondBrainPlugin(Star):
         cfg = self._cfg()
         return SecondBrainClient(cfg.api_base, api_token=cfg.api_token, timeout_seconds=cfg.request_timeout_seconds)
 
-    def _init_push_server(self) -> None:
+    async def initialize(self) -> None:
         cfg = self._cfg()
         if not cfg.push_server.enabled:
             return
@@ -59,15 +57,6 @@ class SecondBrainPlugin(Star):
             plain_cls=Plain,
             music_cls=Music,
         )
-        try:
-            loop = asyncio.get_running_loop()
-            self._start_push_task = loop.create_task(self._safe_start_push())
-        except RuntimeError:
-            pass
-
-    async def _safe_start_push(self) -> None:
-        if self._push_server is None:
-            return
         try:
             await self._push_server.start()
         except Exception as exc:
