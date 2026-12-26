@@ -28,6 +28,12 @@ def test_config_push_targets():
     assert cfg.push_server.push_targets[0].name == "daily"
 
 
+def test_config_voice_modes():
+    for mode in ("voice", "voice_and_text"):
+        cfg = PluginConfig.from_raw({"podcast_send_mode": mode})
+        assert cfg.podcast_send_mode == mode
+
+
 def test_mask_secret():
     assert mask_secret("") == "(未设置)"
     assert mask_secret("short") == "***"

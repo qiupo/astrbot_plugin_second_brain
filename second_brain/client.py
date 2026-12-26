@@ -74,3 +74,26 @@ class SecondBrainClient:
 
     async def add_memory(self, content: str, category: str = "general") -> dict[str, Any]:
         return await self._request("POST", "/api/memories", json_body={"content": content, "category": category}, timeout=15)
+
+    async def download_audio(self, path_or_url: str, *, max_bytes: int = 24 * 1024 * 1024) -> bytes:
+        ref = (path_or_url or "").strip()
+        if not ref:
+            raise RuntimeError("empty audio reference")
+        if ref.startswith(("http://", "https://")):
+            url = ref
+        else:
+            url = f"{self.api_base}/{ref.lstrip('/')}"
+        to = aiohttp.ClientTimeout(total=max(60, self.timeout_seconds))
+        async with aiohttp.ClientSession(timeout=to, headers=self._headers()) as session:
+            async with session.get(url) as resp:
+                if resp.status >= 400:
+                    text = (await resp.text())[:200]
+                    raise RuntimeError(f"audio HTTP {resp.status}: {text}")
+                buf = bytearray()
+                async for chunk in resp.content.iter_chunked(65536):
+                    buf.extend(chunk)
+                    if len(buf) > max_bytes:
+                        raise RuntimeError(f"audio exceeds max size ({max_bytes} bytes)")
+        if not buf:
+            raise RuntimeError("downloaded audio is empty")
+        return bytes(buf)

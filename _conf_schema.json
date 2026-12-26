@@ -48,10 +48,10 @@
     "default": []
   },
   "podcast_send_mode": {
-    "description": "播客卡片发送模式",
-    "hint": "music_card：优先发送原生音乐卡片（不兼容平台或带端口链接自动降级为文字+链接）；music_and_text：同时发送音乐卡片与文字简介；text_only：仅发送文字+链接。",
+    "description": "播客发送模式",
+    "hint": "voice_and_text（wechat_native 推荐）：发送文字摘要+链接及微信原生语音条（自动切片为 60s 多段语音，最长支持 5 分钟，5G 免代理可播）；voice：仅发原生语音条；music_card：优先发送原生音乐卡片（部分微信服务端/未注册 appId 场景会返回 service_rejected）；music_and_text：音乐卡片+文字简介；text_only：仅文字+链接。",
     "type": "string",
-    "options": ["music_card", "music_and_text", "text_only"],
+    "options": ["voice_and_text", "voice", "music_card", "music_and_text", "text_only"],
     "default": "music_card"
   },
   "podcast_cover_url": {

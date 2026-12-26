@@ -1,6 +1,6 @@
 # astrbot_plugin_second_brain
 
-全平台通用的 AstrBot **第二大脑 & AI 播客**插件（`v0.2.0`，适配 AstrBot `>=4.29.4`）。
+全平台通用的 AstrBot **第二大脑 & AI 播客**插件（`v0.2.1`，适配 AstrBot `>=4.29.4`）。
 
 它将你的个人知识库（Obsidian / Notion / Logseq / Dify / FastGPT / 自建 RAG 服务）与 AI 播客后端接入微信、QQ、Telegram、飞书等任意 AstrBot 聊天平台，原生支持 **WeChat Native 音乐卡片播客播放**、**引用消息/语音速存**、**多轮 RAG 问答**、**历史笔记回顾**、**长期记忆** 与 **定时主动推送**。
 
@@ -45,7 +45,7 @@ git clone https://github.com/qiupo/astrbot_plugin_second_brain.git
 | `allow_astrbot_admins` | `true` | 是否允许 AstrBot 管理员使用 |
 | `allowed_platforms` | `[]` | 平台白名单（留空不限） |
 | `allowed_groups` | `[]` | 群聊白名单（留空不限，私聊不受限） |
-| `podcast_send_mode` | `music_card` | `music_card` / `music_and_text` / `text_only` |
+| `podcast_send_mode` | `music_card` | `voice_and_text`（wechat_native 推荐，文字摘要 + 原生语音条） / `voice` / `music_card` / `music_and_text` / `text_only` |
 | `podcast_cover_url` | `""` | 默认播客封面图 URL（无端口、无 `#` fragment） |
 | `podcast_singer_label` | `Second Brain Radio` | 音乐卡片副标题前缀，自动拼接时长 |
 | `push_server.enabled` | `false` | 是否启用主动推送 HTTP 服务 |

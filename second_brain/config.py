@@ -60,7 +60,7 @@ class PluginConfig:
     def from_raw(cls, raw: dict[str, Any] | None) -> PluginConfig:
         d = raw or {}
         mode = str(d.get("podcast_send_mode") or "music_card").strip().lower()
-        if mode not in {"music_card", "music_and_text", "text_only"}:
+        if mode not in {"voice_and_text", "voice", "music_card", "music_and_text", "text_only"}:
             mode = "music_card"
 
         ps_raw = d.get("push_server") if isinstance(d.get("push_server"), dict) else {}

@@ -23,5 +23,15 @@ class FakeMusic:
 
 
 @dataclass
+class FakeRecord:
+    file: str = ""
+    type: str = "Record"
+
+    @staticmethod
+    def fromBase64(b64_data: str) -> FakeRecord:
+        return FakeRecord(file=f"base64://{b64_data}")
+
+
+@dataclass
 class FakeMessageChain:
     chain: list[Any] = field(default_factory=list)

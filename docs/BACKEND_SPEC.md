@@ -137,7 +137,7 @@ Exposed by this plugin when `push_server.enabled` is `true`:
 ```json
 {"target": "daily_radio", "kind": "text", "text": "Hello from scheduler!"}
 ```
-- Music card push:
+- Music card / Voice podcast push:
 ```json
 {
   "target": "daily_radio",
@@ -146,8 +146,10 @@ Exposed by this plugin when `push_server.enabled` is `true`:
   "singer": "Second Brain Radio",
   "url": "https://brain.example.com/podcast/audio/ep1.mp3",
   "audio_url": "https://brain.example.com/podcast/audio/ep1.mp3",
+  "audio_path": "/podcast/audio/ep1.mp3",
   "cover_url": "https://brain.example.com/podcast/cover.png",
   "duration_sec": 180,
   "text": "Fallback summary shown if platform does not support music cards."
 }
 ```
+When `podcast_send_mode` is `voice_and_text` or `voice` (or `kind` is `"voice"`), the plugin fetches `audio_path` (preferred, relative to `api_base`) or `audio_url` and sends it as a native `Record` voice message (falling back to text if `duration_sec > 295` or download fails).

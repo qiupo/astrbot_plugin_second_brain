@@ -56,6 +56,8 @@ class SecondBrainPlugin(Star):
             message_chain_cls=MessageChain,
             plain_cls=Plain,
             music_cls=Music,
+            record_cls=Record,
+            download_audio=lambda p: self._client().download_audio(p),
         )
         try:
             await self._push_server.start()
@@ -137,6 +139,29 @@ class SecondBrainPlugin(Star):
             yield event.plain_result(text_fallback)
             return
 
+        if cfg.podcast_send_mode in {"voice", "voice_and_text"}:
+            dur = float(ep.get("duration_sec") or 0)
+            if dur > 295:
+                yield event.plain_result(f"{text_fallback}\n（时长超过 5 分钟微信语音上限，请点击链接收听）")
+                return
+            local_audio = str(
+                ep.get("audio_url")
+                or (f"/podcast/audio/{ep['audio_file']}" if ep.get("audio_file") else "")
+                or audio_url
+            )
+            try:
+                mp3_bytes = await self._client().download_audio(local_audio)
+                rec = Record.fromBase64(base64.b64encode(mp3_bytes).decode("ascii"))
+                if cfg.podcast_send_mode == "voice_and_text":
+                    yield event.chain_result([Plain(text_fallback), rec])
+                else:
+                    yield event.chain_result([rec])
+                return
+            except Exception as exc:
+                logger.warning("Voice episode send failed, falling back to text: %s", exc)
+                yield event.plain_result(f"{text_fallback}\n（语音发送已降级为文字：{exc}）")
+                return
+
         card = prepare_music_card(
             title=str(ep.get("title") or "AI 播客"),
             url=audio_url,
@@ -162,6 +187,7 @@ class SecondBrainPlugin(Star):
     async def cmd_brain(self, event: AstrMessageEvent):
         if not self._allowed(event):
             return
+        event.stop_event()
         ctx = self._sender_ctx(event)
         cfg = self._cfg()
         arg = extract_arg(event.get_message_str(), ("脑", "查"))
@@ -259,6 +285,7 @@ class SecondBrainPlugin(Star):
     async def cmd_save(self, event: AstrMessageEvent):
         if not self._allowed(event):
             return
+        event.stop_event()
         arg = extract_arg(event.get_message_str(), ("存",))
         audio_bytes: bytes | None = None
         audio_name = "voice.wav"
@@ -306,6 +333,7 @@ class SecondBrainPlugin(Star):
     async def cmd_note(self, event: AstrMessageEvent):
         if not self._allowed(event):
             return
+        event.stop_event()
         text = extract_arg(event.get_message_str(), ("记",))
         if not text:
             yield event.plain_result("用法：/记 <要保存的灵感或笔记>")
@@ -327,6 +355,7 @@ class SecondBrainPlugin(Star):
     async def cmd_podcast(self, event: AstrMessageEvent):
         if not self._allowed(event):
             return
+        event.stop_event()
         arg = extract_arg(event.get_message_str(), ("播客",))
         client = self._client()
         cfg = self._cfg()
@@ -384,6 +413,7 @@ class SecondBrainPlugin(Star):
     async def cmd_status(self, event: AstrMessageEvent):
         if not self._allowed(event):
             return
+        event.stop_event()
         try:
             stats = await self._client().stats()
             yield event.plain_result(format_stats_reply(stats, public_url=self._cfg().public_url))
